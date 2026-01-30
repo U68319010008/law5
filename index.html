@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมช่วยแรงงาน รู้สิทธิ รู้ระดับการกดขี่</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            font-family: 'Sarabun', sans-serif;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes slideInFromTop {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(40px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        .scale-in {
+            animation: scaleIn 0.4s ease-out;
+        }
+        
+        .slide-in-top {
+            animation: slideInFromTop 0.5s ease-out;
+        }
+        
+        .bounce-animation {
+            animation: bounce 2s infinite;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Staggered animations */
+        .stagger-1 { animation-delay: 0.1s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-2 { animation-delay: 0.2s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-3 { animation-delay: 0.3s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-4 { animation-delay: 0.4s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-5 { animation-delay: 0.5s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-6 { animation-delay: 0.6s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-7 { animation-delay: 0.7s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-8 { animation-delay: 0.8s; opacity: 0; animation-fill-mode: forwards; }
+        
+        /* Option card styling */
+        .option-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .option-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .option-card.selected {
+            transform: translateY(-2px);
+        }
+        
+        /* Button styling */
+        .game-button {
+            transition: all 0.3s ease;
+        }
+        
+        .game-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Severity badge */
+        .severity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        /* Progress bar */
+        .progress-bar {
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Success/Error animations */
+        @keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .success-pulse {
+            animation: successPulse 0.6s ease;
+        }
+        
+        .shake {
+            animation: shake 0.5s ease;
+        }
+        
+        /* Info box */
+        .info-box {
+            border-left: 5px solid;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto"><!-- หน้าเริ่มต้น -->
+   <div id="startScreen" class="min-h-full flex items-center justify-center p-6">
+    <div class="max-w-3xl w-full text-center fade-in">
+     <div class="text-7xl mb-6 bounce-animation">
+      👷
+     </div>
+     <h1 id="gameTitle" class="text-4xl md:text-5xl font-bold mb-4 slide-in-top">เกมช่วยแรงงาน รู้สิทธิ รู้ระดับการกดขี่</h1>
+     <p id="gameSubtitle" class="text-lg md:text-xl mb-8 opacity-90 fade-in-up stagger-1">เรียนรู้สิทธิแรงงานและวิธีจัดการกับสถานการณ์การถูกกดขี่ในที่ทำงาน</p>
+     <div id="instructionBox" class="text-left p-8 rounded-3xl mb-8 fade-in-up stagger-2">
+      <h3 class="font-bold text-xl mb-4 text-center">📚 วิธีเล่น</h3>
+      <div class="space-y-3">
+       <div class="flex items-start fade-in-up stagger-3"><span class="text-2xl mr-3">1️⃣</span>
+        <p>อ่านสถานการณ์การทำงานที่แรงงานกำลังเผชิญ</p>
+       </div>
+       <div class="flex items-start fade-in-up stagger-4"><span class="text-2xl mr-3">2️⃣</span>
+        <p>เลือกแนวทางแก้ไขที่<strong>ถูกต้องตามกฎหมายแรงงาน</strong></p>
+       </div>
+       <div class="flex items-start fade-in-up stagger-5"><span class="text-2xl mr-3">3️⃣</span>
+        <p>เรียนรู้ระดับความรุนแรงและสิทธิที่ควรรู้</p>
+       </div>
+       <div class="flex items-start fade-in-up stagger-6"><span class="text-2xl mr-3">⚖️</span>
+        <p>ทุกคำตอบจะมีคำอธิบายตามกฎหมายแรงงาน</p>
+       </div>
+      </div>
+     </div><button onclick="startGame()" id="startButton" class="game-button w-full py-5 px-10 rounded-3xl text-xl font-semibold fade-in-up stagger-7 pulse-animation"> 🎮 <span id="startButtonText">เริ่มเรียนรู้สิทธิแรงงาน</span> </button>
+    </div>
+   </div><!-- หน้าเล่นเกม -->
+   <div id="gameScreen" class="min-h-full p-4 md:p-6 hidden">
+    <div class="max-w-5xl mx-auto"><!-- Header + Progress -->
+     <div class="mb-6">
+      <div class="flex justify-between items-center mb-4">
+       <div>
+        <h2 class="text-2xl md:text-3xl font-bold">⚖️ สถานการณ์แรงงาน</h2>
+        <p class="text-sm opacity-80 mt-1" id="caseProgress">กรณีที่ 1/8</p>
+       </div>
+       <div class="text-right">
+        <p class="text-sm opacity-80">คะแนน</p>
+        <p class="text-3xl font-bold" id="scoreDisplay">0</p>
+       </div>
+      </div>
+      <div class="w-full h-3 rounded-full overflow-hidden" id="progressBarBg">
+       <div id="progressBar" class="progress-bar h-full rounded-full" style="width: 12.5%;"></div>
+      </div>
+     </div><!-- กล่องสถานการณ์ -->
+     <div class="mb-8 p-6 md:p-8 rounded-3xl scale-in" id="situationBox">
+      <div class="flex items-start"><span class="text-4xl mr-4">📋</span>
+       <div class="flex-1">
+        <h3 class="text-xl md:text-2xl font-bold mb-4">สถานการณ์</h3>
+        <div id="situationText" class="text-base md:text-lg leading-relaxed opacity-95 mb-4"><!-- สถานการณ์จะแสดงที่นี่ -->
+        </div>
+        <div id="situationDetails" class="space-y-2 text-sm md:text-base opacity-90"><!-- รายละเอียดเพิ่มเติมจะแสดงที่นี่ -->
+        </div>
+       </div>
+      </div>
+     </div><!-- คำถาม -->
+     <div class="mb-6 text-center">
+      <h3 class="text-lg md:text-xl font-semibold opacity-90">🤔 คุณจะแนะนำให้แรงงานทำอย่างไร?</h3>
+     </div><!-- ตัวเลือก -->
+     <div id="optionsContainer" class="space-y-4 mb-8"><!-- ตัวเลือกจะถูกสร้างที่นี่ -->
+     </div><!-- ปุ่มยืนยัน -->
+     <div id="confirmButtonContainer" class="text-center mb-8"><button onclick="submitAnswer()" id="confirmButton" class="game-button py-4 px-10 rounded-2xl text-lg font-semibold" disabled> ✅ <span id="confirmButtonText">ยืนยันคำตอบ</span> </button>
+     </div><!-- ผลลัพธ์ -->
+     <div id="resultSection" class="hidden fade-in"><!-- กล่องผลลัพธ์ -->
+      <div class="info-box mb-6" id="resultBox">
+       <div class="flex items-start">
+        <div class="text-5xl mr-5" id="resultIcon">
+         ✅
+        </div>
+        <div class="flex-1">
+         <h3 class="text-2xl font-bold mb-2" id="resultTitle">ถูกต้อง!</h3>
+         <p class="opacity-90" id="resultText"></p>
+        </div>
+       </div>
+      </div><!-- ลักษณะการกดขี่ -->
+      <div class="info-box mb-6" id="oppressionBox">
+       <h4 class="text-xl font-bold mb-3 flex items-center"><span class="text-3xl mr-3">⚠️</span> ลักษณะการกดขี��แรงงาน</h4>
+       <p class="text-lg opacity-95 leading-relaxed" id="oppressionText"></p>
+      </div><!-- ระดับความรุนแรง -->
+      <div class="info-box mb-6" id="severityBox">
+       <h4 class="text-xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">📊</span> ระดับความรุนแรง</h4>
+       <div id="severityBadge" class="severity-badge inline-flex"><!-- Badge จะแสดงที่นี่ -->
+       </div>
+       <p class="mt-3 opacity-90 leading-relaxed" id="severityDescription"></p>
+      </div><!-- เหตุผลทางกฎหมาย -->
+      <div class="info-box mb-6" id="legalBox">
+       <h4 class="text-xl font-bold mb-3 flex items-center"><span class="text-3xl mr-3">⚖️</span> เหตุผลทางกฎหมายแรงงาน</h4>
+       <p class="text-base opacity-95 leading-relaxed" id="legalText"></p>
+      </div><!-- กล่องความรู้ -->
+      <div class="info-box mb-8" id="knowledgeBox">
+       <h4 class="text-xl font-bold mb-3 flex items-center"><span class="text-3xl mr-3">💡</span> ความรู้สิทธิแรงงาน</h4>
+       <p class="text-base opacity-95 leading-relaxed" id="knowledgeText"></p>
+      </div><!-- ปุ่มถัดไป -->
+      <div class="text-center"><button onclick="nextCase()" class="game-button py-4 px-10 rounded-2xl text-lg font-semibold" id="nextButton"> ➡️ <span id="nextButtonText">สถานการณ์ถัดไป</span> </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- หน้าสรุปผล -->
+   <div id="summaryScreen" class="min-h-full flex items-center justify-center p-6 hidden">
+    <div class="max-w-2xl w-full text-center scale-in">
+     <div class="text-7xl mb-6 bounce-animation" id="summaryIcon">
+      🎓
+     </div>
+     <h2 class="text-4xl md:text-5xl font-bold mb-4 slide-in-top">เรียนรู้เสร็จสิ้น!</h2>
+     <p class="text-xl mb-3 opacity-90 fade-in-up stagger-1">คะแนนของคุณ</p>
+     <p class="text-6xl font-bold mb-8 fade-in-up stagger-2 pulse-animation" id="finalScore">8/8</p>
+     <div class="p-8 rounded-3xl mb-8 fade-in-up stagger-3" id="summaryMessage">
+      <p class="text-2xl font-bold mb-3" id="summaryTitle">ยอดเยี่ยม!</p>
+      <p class="text-lg opacity-95" id="summaryText">คุณมีความรู้เรื่องสิทธิแรงงานเป็นอย่างดี</p>
+     </div><button onclick="restartGame()" class="game-button w-full py-5 px-10 rounded-3xl text-xl font-semibold fade-in-up stagger-4" id="restartButton"> 🔄 <span id="restartButtonText">เล่นใหม่อีกครั้ง</span> </button>
+    </div>
+   </div>
+  </div>
+  <div class="mt-8 pb-6" id="navigationButtons">
+    <div class="max-w-6xl mx-auto px-4">
+     <div class="flex justify-center gap-4 flex-wrap">
+      <a href="index3.html" class="px-6 py-2 rounded-lg font-semibold transition-all hover:scale-105 active:scale-95 shadow-md" style="background: var(--primary-color, #3B82F6); color: white; text-decoration: none; display: inline-block;">
+       ← ก่อนหน้า
+      </a>
+      <button disabled class="px-6 py-2 rounded-lg font-semibold transition-all opacity-50 cursor-not-allowed" style="background: #9CA3AF; color: white;">
+       ถัดไป →
+      </button>
+     </div>
+    </div>
+   </div>
+  <script>
+        // ======================================================
+        // ข้อมูลสถานการณ์แรงงาน (Labor Situations Data)
+        // ======================================================
+        
+        /**
+         * โครงสร้างข้อมูล:
+         * - situation: คำอธิบายสถานการณ์
+         * - details: รายละเอียดเพิ่มเติม (อาร์เ��ย์)
+         * - options: ตัวเลือกแนวทางแก้ไข
+         * - correctOption: ดัชนีของคำตอบที่ถูกต้อง
+         * - oppressionType: ลักษณะการกดขี่แรงงาน
+         * - severityLevel: ระดับความรุนแรง (minor, moderate, severe)
+         * - severityDescription: คำอธิบายระดับความรุนแรง
+         * - explanation: คำอธิบายคำตอบ
+         * - legalReason: เหตุผลทางกฎหมาย
+         * - laborRights: ความรู้สิทธิแรงงาน
+         */
+        
+        const laborSituations = [
+            {
+                situation: "พนักงานคนหนึ่งทำงานในโรงงาน ทำงานวันละ 10 ชั่วโมง 6 วันต่อสัปดาห์ แต่นายจ้างจ่ายเงินเดือนตามปกติ 15,000 บาทเท่านั้น ไ��่มีค่าล่วงเวลา",
+                details: [
+                    "⏰ ชั่วโมงทำงาน: 10 ชั่วโมง/วัน (60 ชั่วโมง/สัปดาห์)",
+                    "💰 เงินเดือน: 15,000 บาท/เดือน",
+                    "📅 วันทำงาน: 6 วัน/สัปดาห์",
+                    "❌ ไม่ได้รับค่าล่วงเวลา"
+                ],
+                options: [
+                    "ยอมรับเพราะกลัวถูกไล่ออก",
+                    "ทวงถามค่าล่วงเวลากับนายจ้าง และหากไม่ได้รับ ให้แจ้งสำนักงานแรงงาน",
+                    "ลาออกทันท���โดยไม่บอกนายจ้าง",
+                    "ร้องเรียนไปยังตำรวจ"
+                ],
+                correctOption: 1,
+                oppressionType: "การเอาเปรียบด้านค่าจ้างและเวลาทำงาน",
+                severityLevel: "moderate",
+                severityDescription: "การไม่จ่ายค่าล่วงเวลาเป็นการละเมิดสิทธิพื้น��านของลูกจ้าง ส่งผลกระทบโดยตรงต่อ��ายได้และคุณภาพชีวิต",
+                explanation: "การทวงถามสิทธิกับนายจ้างก่อนเป็นขั้นตอนแรก หากไม่ได้รับความเป็นธรรม สามารถแจ้งสำนักงานแรงงานจังหวัดเพื่อขอความช่วยเหลือได้",
+                legalReason: "ตาม พ.ร.บ. คุ้มครองแรงงาน พ.ศ. 2541 มาตรา 61 กำหนดให้นายจ้างต้องจ่ายค่าล่วงเวลาในอัตราไม่น้อยกว่า 1.5 เท่าของค่าจ้างต่อชั่วโมงในวันทำงาน การทำงานเกิน 8 ชั่วโมง/วั�� หรือ 48 ชั่วโมง/สัปดาห์ ถือเป็นการทำ��านล่วงเวลา",
+                laborRights: "ลูกจ้างมีสิทธิ์ได้รับค่าล่วงเวลาตามกฎหมาย หากนายจ้างไม่จ่าย สามารถร้องเรียนต่อสำนักงานแรงงานจังหวัด โดยมีระยะเวลาอายุความในการเรียกร้อง 2 ปี นับจากวันที่มีสิทธิได้รับ"
+            },
+            {
+                situation: "ลูกจ้างคนหนึ่งทำงานมา 3 ปี วันหนึ่งนายจ้างแจ้งให้เลิกจ้างทันทีโดยไม่บอกกล่าวล่วงหน้า และไม่จ่ายค่าชำระหนี���แทนการบอกกล่าว",
+                details: [
+                    "📆 ระยะเวลาทำงาน: 3 ปี",
+                    "🚫 เลิกจ้างทันที ไม่แจ้งล่วงหน้า",
+                    "💸 ไม่ได้รับค่าชำระหนี้แทนการบอกกล่าว",
+                    "❓ ไม่ทราบเหตุผลที่ชัดเจน"
+                ],
+                options: [
+                    "ยอมรับและออกจากงานทันที",
+                    "เรียกร้องค่าชำระหนี้แทนการบอกกล่าว และหากไม่ได้รับ ให้แจ้งคณะกรรมการ��รงงานสัมพันธ์หรือศาลแรงงาน",
+                    "ขู่ว่าจะแพร่ข่าวเสียหายให้บริษัท",
+                    "กลับไปทำงานต่อโดยไม่สนใจ"
+                ],
+                correctOption: 1,
+                oppressionType: "การเลิกจ้างโดยไม่เป็นธรรม และไม่ให้สิทธิตามกฎหมาย",
+                severityLevel: "severe",
+                severityDescription: "การเลิกจ้างทันทีโดยไม่แจ้งล่วงหน้าและไม่จ่ายค่าชำระหนี้ เป็นการละเมิดร้ายแรงที่ส่งผลกระทบต่อความมั่นคงในชีวิตของลูกจ้างและครอบครัว",
+                explanation: "ลูกจ้างมีสิทธิ์เรียกร้องค่าชำระหนี้แทน���ารบอกกล่าวจากนายจ้าง และสามารถฟ้องร้องต่อศาลแรงงานได้หากไม่ได้รับความเป็นธรรม",
+                legalReason: "ตาม พ.ร.บ. คุ้มครองแรงงาน พ.ศ. 2541 มาตรา 17 นายจ้างต้องบอกกล่าวล่วงหน้าอย่างน้อย 1 ระยะเวลาการจ่ายค่าจ้าง (ถ้าจ่ายรายเดือนต้องบอกล่วงหน้า 1 เดือน) หากไม่บอกกล่าว ต้องจ่ายค่าชำระหนี้แทนการบอกกล่าวเท่ากับค่าจ้างในระยะเวลาที���ควรบอกกล่าว",
+                laborRights: "ลูกจ้างที่ถูกเลิกจ้างมีสิ��ธิ์ได้รับ: 1) ค่าชำระหนี้แทนการบอกกล่าว 2) ค่าชดเชย (ถ้าทำงานครบ 120 วันขึ้นไป) 3) ค่าจ้างและสิทธิประโยชน์ค้างจ่าย และสามารถฟ้องร้องได้ภายใน 2 ปี"
+            },
+            {
+                situation: "พนักงานร้านอาหารคนหนึ่งทำงานมา 8 เดือน นายจ้างหักเงินเดือน 2,000 บาท โดยอ้างว่าพนักงานทำจานแตก แต่จานนั้นมีราคาเพียง 300 บาท",
+                details: [
+                    "🍽️ ทำงานในร้านอาหาร 8 เดือน",
+                    "💔 ทำจานแตก ราคา 300 บาท",
+                    "💸 ถูกหักเงินเดือน 2,000 บาท",
+                    "❗ ไม่มีข้อตกลงเรื่องความรับผิดชอบไว้ก่อน"
+                ],
+                options: [
+                    "ยอมให้หักเพราะรู้สึก��ิด",
+                    "คัดค้านการหักเงินที่มากเกินควร และเรียกร้องให้หักเฉพาะค่าเสียหายจริง หากไม่ได้รับความเป็นธรรมให้ร้องเรียนสำนักงานแรงงาน",
+                    "ลาออกและไม่กลับมาทำงาน",
+                    "ทุบจานเพิ่มเพื่อประท้วง"
+                ],
+                correctOption: 1,
+                oppressionType: "การเอาเปรียบด้านค่าจ้าง และหักเงินเกินสมควร",
+                severityLevel: "moderate",
+                severityDescription: "การหักค่าเสียหายเกินจริงเป็นการใช้อำนาจเหนือลูกจ้างอย่างไม่เป็นธรรม ส่งผลต่อรายได้และขวัญกำลังใจในการทำงาน",
+                explanation: "นายจ้างสามารถหักค่าเสียหายได้ แต���ต้องเป็นค่าเสียหายจริงเท่านั้น และต้องมีหลักฐาน การหักเกินกว่าความเสียหายที่เกิดขึ้นจริงถือเป็นการกระทำที่ไม่ชอบด้วยกฎหมาย",
+                legalReason: "ตาม พ.ร.บ. คุ้มครองแรงงาน พ.ศ. 2541 มาตรา 76 นายจ้างสามารถหักค่าจ้างเพื่อชดใช้ค่าสินไหมทดแทนความเสียหายได้ แต่ต้องห��กเฉพาะความเสียหายที่เกิดขึ้นจริงเท่านั้น และต้องมีหลักฐานแสดงความเสียหาย การหักมากเกินไปถือเป็นการละเมิดสิทธิ",
+                laborRights: "ลูกจ้างมีสิทธิ์ได้รับค่าจ้างเต็มจำนวน การหักค่าเสียหายต้องมีความสมเหตุสมผลและเป็นความเสียหายจริง ลูกจ้างสามารถคัดค้านและร้องเรียนต่อสำนักงานแรงงานได้หากถูกหักเกินสมควร"
+            },
+            {
+                situation: "ลูกจ้างคนหนึ่งทำงานในโรงงานผลิตชิ้���ส่วนอิเล็กทรอนิกส์มา 1 ปี ไม่เคยได้วันหยุดพักผ่อนประจำปีเลย นายจ้างบอกว่า 'วันหยุดมีแต่วันหยุดนักขัตฤกษ์เท่านั้น'",
+                details: [
+                    "🏭 ทำงานในโรงงาน 1 ปี",
+                    "🚫 ไม่เคยได้วันหยุดพักผ่อนประจำปี",
+                    "📅 มีเฉพาะวันหยุดนักขัตฤกษ์",
+                    "😓 รู้สึกเหนื่อ��ล้าจากการทำงานต่อเนื่อง"
+                ],
+                options: [
+                    "ยอมรับว่านี่คือนโยบายของบริษัท",
+                    "เรียกร้องสิทธิ์วันหยุดพักผ่อนประจำปีตามกฎหมาย และหากไม่ได้รับให้แจ้งสำนักงานแรงงาน",
+                    "ลาป่วยเพื่อหาเวลาพักผ่อน",
+                    "ขาดงานไปเลยโดยไม่ลา"
+                ],
+                correctOption: 1,
+                oppressionType: "การไม่ให้สิทธิ์วันหยุดตามกฎหมาย",
+                severityLevel: "moderate",
+                severityDescription: "การไม่ให้วันหยุดพักผ่อนประจำปีเป็นการละเมิดสิทธิพื้นฐาน ส่งผลต่อสุขภาพกายและใจของลูกจ้างในระยะยาว",
+                explanation: "ลูกจ้างที่ทำงานครบ 1 ปีมีสิทธิ์ได้รับวันหยุดพักผ่อนประจำปีตามกฎหมาย การไม่ให้วันหยุดถือเป็นการละเมิดสิทธิ",
+                legalReason: "ตาม พ.ร.บ. คุ้มครองแรงงาน พ.ศ. 2541 มาตรา 30 ลูกจ้างที่ทำงานครบ 1 ปีมีสิทธิ์ได้รับวันหยุดพักผ่อนประจำปีไม่น้อยกว่าปีละ 6 วันทำงาน หากนายจ้างไม่ให้วันหยุดหร���อไม่จ่ายค่าชดเชยแทนวันหยุดที่ไม่ได้ใช้ ถือเป็นการละเมิดกฎหมาย",
+                laborRights: "ลูกจ้างมีสิทธิ์ได้รับวันหยุดพักผ่อนประจำปีอย่างน้อย 6 วัน/ปี (ทำงานครบ 1 ปี) หากไ��่ได้ใช้วันหยุด นายจ้างต้องจ่ายค่าชดเชยแทน ลูกจ้างสามารถเรียกร้องสิทธิ์ย้อนหลังได้"
+            },
+            {
+                situation: "พนักงานคนหนึ่งตั้งครรภ์ 3 เดือน นายจ้างทราบแล้วเรียกมาคุยและบอกว่า 'ให้ลาออกเองจะได้ดี ไม่งั้นจะ���ูกปรับย้ายไปทำงานหนัก' พนักงานคนนี้ทำงานมา 2 ปี",
+                details: [
+                    "🤰 ตั้งครรภ์ 3 เดือน",
+                    "📆 ทำงานมา 2 ปี",
+                    "⚠️ ถูกกดดันให้ลาออกเอง",
+                    "😰 ถูกขู่ว���าจะย้ายไปทำงานหนัก"
+                ],
+                options: [
+                    "ลาออกตามที่นายจ้างบอก",
+                    "ปฏิเสธและยืนยันว่าจะไม่ลาออก พร้อมบันทึกการข่มขู่ไว้เป็นหลักฐาน หากถูกเลิกจ้างให้ฟ้องศาลแรงงาน",
+                    "ลาป่วยยาวๆ จนคลอ��ลูก",
+                    "โทรไปบอก���ห้สื่อมาทำข่าว"
+                ],
+                correctOption: 1,
+                oppressionType: "การเลือกปฏิบัติและบีบบังคับให้ลาออกเนื่องจากการตั้งครรภ์",
+                severityLevel: "severe",
+                severityDescription: "การบีบบังคับให้ลูกจ้างหญิงที่ตั้งครรภ์ลาออก เป็นการเลือกปฏิบัติที่ร้ายแรงและผิดกฎหมาย ส่งผลกระทบต่อความมั่นคงในชีวิตและสิทธิมนุษยชน",
+                explanation: "การบังคับให้ลูกจ้างที่ตั้งครรภ์ลาออกหรือการเลิกจ้างเนื่องจากการตั้งค��รภ์เป็นการกระทำที่ผิดกฎหมายอย่างชัดเจน ลูกจ้างมีสิทธิ์ปฏิเสธและฟ้องร้อง",
+                legalReason: "ตาม พ.ร.บ. คุ้มครองแรงงาน พ.ศ. 2541 มาตรา 43 ห้ามนายจ้างเลิกจ้างลูกจ้างหญิงเพราะเหตุตั้งครรภ์ และตามมาตรา 44 ห้ามให้ลูกจ้างหญิงที่มีครรภ์ทำงานในลักษณะที่เป็นอันตราย การกระทำดังกล่าวถือเป็นการเลือกปฏิบัติและผิดกฎหมาย หากถูกเลิกจ้างสามารถฟ้องให้กลับเข้าทำงานหรือเรียกค่าเสียหาย���ด้",
+                laborRights: "ลูกจ้างหญิงที่ตั้งครรภ์มีสิทธิ์: 1) ได้รับการคุ้มครองไม่ให้ถูกเลิกจ้าง 2) ลาคลอดบุตรได้ 98 วัน 3) ไม่ถูกบังคับให้ทำงานหนักหรืออันตราย 4) ฟ้องร้องหากถูกเลิกจ้างหรือบีบบั���คับ"
+            },
+            {
+                situation: "ลูกจ้างคนหนึ่งทำงานก่อสร้างมา 6 เดือน เกิดอุบัติเหตุขณะทำงาน ได้รับบาดเจ็บที่ขา นายจ้างบอกว่า 'นั่นเป็นความประมาทของคุณเอง บริษัทไม่รับผิดชอบ'",
+                details: [
+                    "👷 ทำงานก่อสร้าง 6 เดือน",
+                    "🤕 บาดเจ็บที่ขาจากอุบัติเหตุในสถานที่ทำงาน",
+                    "🚫 นายจ้างปฏิเสธความรับผิดชอบ",
+                    "💊 ต้องการค่ารักษาพยาบาล"
+                ],
+                options: [
+                    "ยอมรับและออกค่ารักษาเอง",
+                    "เรียกร้องให้นายจ้างรับผิดชอบค่ารักษาและค่าชดเชย ตามกฎหมายประกันสังคม และหากไม่ได้รับความเป็นธรรมให้ร้องเรียนสำนักงานประกันสังคม",
+                    "ฟ้องนายจ้างเป็นคดีอาญา",
+                    "ไปบอกสื่อมวลชนทันที"
+                ],
+                correctOption: 1,
+                oppressionType: "การไม่รับผิดชอบต่อความปลอดภัยและอุบัติเหตุในการทำงาน",
+                severityLevel: "severe",
+                severityDescription: "การปฏิเสธคว��มรับผิดชอบต่ออุบัติเหตุในการทำงานเป็นการละเมิดสิทธิร้ายแรง ส่งผลกระทบโดยตรงต่อสุขภาพและความเป็นอยู่ของลูกจ้าง",
+                explanation: "ลูกจ้างที่ประสบอุบัติเหตุหรือเจ็บป่ว��จากการทำงานมีสิทธิ์ได้รับการรักษาพยาบาลและค่าชดเชยตามกฎหมายประกันสังคม นายจ้างต้องนำส่งเงินสมทบประกันสังคมและให้ความคุ้มครอง",
+                legalReason: "ตาม พ.ร.ก. ประกันสังคม พ.ศ. 2533 ลูกจ้างที่ประสบอุบัติเหตุหรือเจ็บป่วยเนื่องจากการทำงานมีสิทธิ์ได้รับ: 1) ค่ารักษาพยาบาล 2) ค่าทดแทนการหยุดงาน 3) ค่าทดแทนกรณีทุพพลภาพหรือเสียชีวิต นายจ้างต้องนำส่งเงินสมทบประกันสังคมทุกเดือน หากไม่ดำเนินการถือเป็นความผิด",
+                laborRights: "ลูกจ้างที่ได้รับบาดเจ็บจากการทำงานมีสิทธิ์ได้รับการรักษาพยาบาลและค่าชดเชยจากกองทุนประกันสังคม โดยไม่ต้องออกค่าใช้จ่ายเอง สามารถติดต่อสำนักงานประกันสังคมเพื่อเรียกร้องสิทธิ์ได้ทัน��ี"
+            },
+            {
+                situation: "พนักงานร้านสะดวกซื้อคนหนึ่งทำงานมา 3 เดือน ได้รับค่าจ้าง 9,000 บาท/เดือน ซึ่งต่ำกว่าค่าจ้างขั้นต่ำที่กฎหมายกำหนด (สมมติว่าค่าจ้างขั้นต่ำคือ 11,000 บาท) นายจ้างบอกว่า 'ช่วงทดลองงานจ่ายแค่นี้'",
+                details: [
+                    "🏪 ทำงานร้านสะดวกซื้อ 3 เดือน",
+                    "💰 ได้รับเงินเดือน 9,000 บาท/เดือน",
+                    "⚖️ ค่าจ้างขั้นต่ำตามกฎหมาย 11,000 บาท/เดือน",
+                    "📋 นายจ้างอ้างว่าเป็นช่วงทดลองงาน"
+                ],
+                options: [
+                    "ยอมรับเพราะเพิ่งเริ่มทำงาน",
+                    "เรียกร้องให้จ่ายค่าจ้างตามขั้นต่ำที่กฎหมายกำ���นด และเรียกส่วนต่างย้อนหลัง หากไม่ได้รับให้แจ้งสำนักงานแรงงาน",
+                    "ขโมยของ���นร้านเพื่อชดเชย",
+                    "โพสต์ด่าบริษัทในโซเชียลมีเดีย"
+                ],
+                correctOption: 1,
+                oppressionType: "การจ่ายค่าจ้างต่ำกว่าขั้นต่ำที่กฎหมายกำหนด",
+                severityLevel: "severe",
+                severityDescription: "การจ่ายค่าจ้างต่ำกว่าขั้นต่ำเป็นการละเมิดร้ายแรงที่ส่งผลโดยตรงต่อความเป็นอยู่และศักดิ์ศรีของลูกจ้าง แม้จะอ้างว่าเป็นช่วงทดลองงานก็ตาม",
+                explanation: "ไม่มีข้อยกเว้นสำหรับการจ่ายค่าจ้างต่ำกว่าขั้นต่ำ แม้จะเป็นช่วงทดลองงาน ลูกจ้างมีสิทธิ์ได้รับค่าจ้างตามอัตราขั้นต่ำตั้งแต่วันแรกของการทำงาน",
+                legalReason: "ตาม พ.ร.บ. คุ้มครองแรงงาน พ.ศ. 2541 มาตรา 87 กำหนดให้นายจ้างจ่ายค่าจ้างไม่ต่ำกว่าอัตราขั้นต่ำที่กำหนดตามกฎกระทรวง ไม่มีข้อยกเว้นสำหรับช่วงทดลองงาน การจ่ายต่ำกว่านี้ถือเป็นความผิดตามกฎหมาย และนายจ้างต้องชดใช้ส่วนต่างพร้อมดอกเบี้ย 15% ต่อปี",
+                laborRights: "ลูกจ้างมีสิทธิ์ได้รับค่าจ้างไม่ต่ำกว่าอัตราขั้นต่ำตั้งแต่วันแรกที่เริ่มทำงาน ไม่มีข้อแม้ว่าเป็นช่วงทดลองงาน สามารถเรียกร้องส่วนต่างย้อนหลังได้ โดยมีอายุความ 2 ปี"
+            },
+            {
+                situation: "ลูกจ้างคนหนึ่งทำงานในโกดังสินค้า วันหนึ่งนายจ้างบอกว่า 'วันนี้ต้��งขนของเพิ่ม ถ้าไม่ทำให้เสร็จจะหักเงินเดือน' และบังคับให้ทำงานจนเที่ยงคืนโดยไม่จ่ายค่าล่วงเวลา พนักงานค��นี้ทำงานมา 1 ปี",
+                details: [
+                    "📦 ทำงานในโกดังสินค้า 1 ปี",
+                    "⏰ ถูกบังคับทำงานล่วงเวลาจนเที่ยงคืน",
+                    "🚫 ไม่ได้รับค่าล่วงเวลา",
+                    "⚠️ ถูกขู่ว่าจะหักเงินเดือนถ้าไม่ทำให้เสร็จ"
+                ],
+                options: [
+                    "ทำตามที่นายจ้างสั่งเพราะกลัวถูกหักเงิ��",
+                    "ปฏิเสธการทำงานล่วงเวลาที่ไม่ยินยอม และบันทึกหลักฐาน หากถูกลงโทษให้แจ้งสำนักงานแรงงาน",
+                    "ทำงานแต่นำของออกไปขายเอง",
+                    "ลาออกทันทีโดยไม่บอกล่วงหน้า"
+                ],
+                correctOption: 1,
+                oppressionType: "การบังคับให้ทำงานล่วงเวลาโดยไม่สมัครใจและไม่จ่ายค่าตอบ���ทน",
+                severityLevel: "moderate",
+                severityDescription: "การบังคับให้ทำงานล่วงเวลาโดยไม่สมัครใจและไม่จ่ายค่าตอบแทนเป็นก���รละเมิดสิทธิ ส่งผลต่อสุขภาพและเวลาส่วนตัวของลูกจ้าง",
+                explanation: "ลูกจ้างมีสิทธิ์ปฏิเสธการทำงานล่วงเวลาที่ตนไม่ยินยอม และนายจ้างไม่มีสิทธิ์ลงโทษหรือหักเงินเดือน การบังคับทำงานล่วงเวลาต้องได้รับความยินยอมและจ่ายค่าตอบแทน",
+                legalReason: "ตาม พ.ร.บ. คุ้มครองแรงงาน พ.ศ. 2541 มาตรา 24 ��ารทำงานล่วงเวลาต้องได้รับความยินยอมจากลูกจ้าง ไม่สามารถบังคับได้ และหากมีการทำงานล่วงเวลา นายจ้างต้องจ่ายค่าล่วงเวลาในอัตราไม่น้อยกว่า 1.5 เท่า การขู่หรือลงโทษลูกจ้างที่ปฏิเสธเป็นการกระทำที่ผิดกฎหมาย",
+                laborRights: "ลูกจ้างมีสิทธิ์: 1) ปฏิเสธการทำงานล่วงเวลาที่ไม่ยินยอม 2) ได้รับค่าล่วงเวลาตามอัตราที่กฎหมายกำหนด 3) ไม่ถูกลงโทษหรือเลิกจ้างเพร��ะปฏิเสธทำงานล่วง��วลา 4) ร้องเรียนต่อสำนักงานแรงงานหากถูกบังคับหรือไม่ได้รับค่าตอบแทน"
+            }
+        ];
+        
+        // ======================================================
+        // ตัวแปรสถานะเกม
+        // ======================================================
+        
+        let currentCaseIndex = 0;
+        let score = 0;
+        let totalCases = laborSituations.length;
+        let selectedOption = null;
+        
+        // ======================================================
+        // ฟังก์ชันหลักของเกม
+        // ======================================================
+        
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('summaryScreen').classList.add('hidden');
+            
+            currentCaseIndex = 0;
+            score = 0;
+            
+            updateScore();
+            loadCase();
+        }
+        
+        function loadCase() {
+            selectedOption = null;
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('confirmButtonContainer').classList.remove('hidden');
+            
+            const caseData = laborSituations[currentCaseIndex];
+            
+            // อัพเดทความคืบหน้า
+            document.getElementById('caseProgress').textContent = 
+                `กรณีที่ ${currentCaseIndex + 1}/${totalCases}`;
+            
+            const progress = ((currentCaseIndex + 1) / totalCases) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            // แสดงสถานการณ์
+            document.getElementById('situationText').textContent = caseData.situation;
+            
+            // แสดงรายละเอียด
+            const detailsHTML = caseData.details.map(detail => 
+                `<div class="flex items-start">
+                    <span class="mr-2">•</span>
+                    <span>${detail}</span>
+                </div>`
+            ).join('');
+            document.getElementById('situationDetails').innerHTML = detailsHTML;
+            
+            // สร้างตัวเลือก
+            renderOptions(caseData.options);
+            
+            // ปิดปุ่มยืนยัน
+            document.getElementById('confirmButton').disabled = true;
+        }
+        
+        function renderOptions(options) {
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            options.forEach((option, index) => {
+                const card = document.createElement('div');
+                card.className = `option-card p-6 rounded-2xl fade-in-up stagger-${index + 1}`;
+                card.id = `option-${index}`;
+                card.onclick = () => selectOption(index);
+                
+                card.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="text-2xl mr-4 font-bold opacity-50">${index + 1}</div>
+                        <p class="flex-1 text-base md:text-lg leading-relaxed">${option}</p>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            updateOptionStyles();
+        }
+        
+        function selectOption(index) {
+            selectedOption = index;
+            
+            const options = document.querySelectorAll('.option-card');
+            options.forEach((card, i) => {
+                if (i === index) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+            
+            document.getElementById('confirmButton').disabled = false;
+            updateOptionStyles();
+        }
+        
+        function submitAnswer() {
+            const caseData = laborSituations[currentCaseIndex];
+            const isCorrect = selectedOption === caseData.correctOption;
+            
+            document.getElementById('confirmButtonContainer').classList.add('hidden');
+            
+            // ปิดการคลิกตัวเลือก
+            const options = document.querySelectorAll('.option-card');
+            options.forEach(card => {
+                card.onclick = null;
+                card.style.cursor = 'default';
+            });
+            
+            // แสดงผลลัพธ์
+            displayResult(isCorrect, caseData);
+            
+            if (isCorrect) {
+                score++;
+                updateScore();
+            }
+        }
+        
+        function displayResult(isCorrect, caseData) {
+            const resultSection = document.getElementById('resultSection');
+            resultSection.classList.remove('hidden');
+            
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultText = document.getElementById('resultText');
+            
+            if (isCorrect) {
+                resultIcon.textContent = '✅';
+                resultTitle.textContent = 'ถูกต้อง!';
+                resultText.textContent = 'คุณเลือกแนวทางที่เหมาะสมและถูกต้องตามกฎหมายแรงงาน';
+                resultBox.style.borderColor = '#10b981';
+                resultBox.style.background = 'rgba(16, 185, 129, 0.1)';
+                resultBox.classList.add('success-pulse');
+            } else {
+                resultIcon.textContent = '❌';
+                resultTitle.textContent = 'ยังไม่ถูกต้อง';
+                resultText.textContent = `แนวทางที่ถูกต้องคือ: ${caseData.options[caseData.correctOption]}`;
+                resultBox.style.borderColor = '#ef4444';
+                resultBox.style.background = 'rgba(239, 68, 68, 0.1)';
+                resultBox.classList.add('shake');
+            }
+            
+            // Remove animation classes after animation ends
+            setTimeout(() => {
+                resultBox.classList.remove('success-pulse', 'shake');
+            }, 600);
+            
+            // แสดงข้อมูลเพิ่มเติม
+            document.getElementById('oppressionText').textContent = caseData.oppressionType;
+            
+            // แสดงระดับความรุนแรง
+            const severityBadge = document.getElementById('severityBadge');
+            const severityColors = {
+                minor: { bg: '#10b981', icon: '🟢' },
+                moderate: { bg: '#f59e0b', icon: '🟡' },
+                severe: { bg: '#ef4444', icon: '🔴' }
+            };
+            
+            const severityLabels = {
+                minor: 'ระดับเล็กน้อย',
+                moderate: 'ระดับปานกลาง',
+                severe: 'ระดับร้ายแรง'
+            };
+            
+            const color = severityColors[caseData.severityLevel];
+            severityBadge.style.background = color.bg;
+            severityBadge.style.color = '#ffffff';
+            severityBadge.innerHTML = `${color.icon} ${severityLabels[caseData.severityLevel]}`;
+            
+            document.getElementById('severityDescription').textContent = caseData.severityDescription;
+            
+            document.getElementById('legalText').textContent = caseData.legalReason;
+            document.getElementById('knowledgeText').textContent = caseData.laborRights;
+            
+            // อัพเดทสีกล่องต่างๆ
+            const oppressionBox = document.getElementById('oppressionBox');
+            oppressionBox.style.borderColor = '#f59e0b';
+            oppressionBox.style.background = 'rgba(245, 158, 11, 0.1)';
+            
+            const severityBox = document.getElementById('severityBox');
+            severityBox.style.borderColor = color.bg;
+            severityBox.style.background = `${color.bg}15`;
+            
+            const legalBox = document.getElementById('legalBox');
+            legalBox.style.borderColor = '#6366f1';
+            legalBox.style.background = 'rgba(99, 102, 241, 0.1)';
+            
+            const knowledgeBox = document.getElementById('knowledgeBox');
+            knowledgeBox.style.borderColor = '#8b5cf6';
+            knowledgeBox.style.background = 'rgba(139, 92, 246, 0.1)';
+        }
+        
+        function nextCase() {
+            currentCaseIndex++;
+            
+            if (currentCaseIndex >= totalCases) {
+                showSummary();
+            } else {
+                loadCase();
+            }
+        }
+        
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = score;
+        }
+        
+        function showSummary() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('summaryScreen').classList.remove('hidden');
+            
+            const percentage = (score / totalCases) * 100;
+            
+            document.getElementById('finalScore').textContent = `${score}/${totalCases}`;
+            
+            const summaryIcon = document.getElementById('summaryIcon');
+            const summaryTitle = document.getElementById('summaryTitle');
+            const summaryText = document.getElementById('summaryText');
+            
+            if (percentage === 100) {
+                summaryIcon.textContent = '🏆';
+                summaryTitle.textContent = 'ยอดเยี่ยม!';
+                summaryText.textContent = 'คุณมีความรู้เรื่องสิทธิแรงงานเป็นอย่างดี สามารถช่วยเหลือตนเองและผู้อื่นได้อ��่างมีประสิทธิภาพ';
+            } else if (percentage >= 75) {
+                summaryIcon.textContent = '🎖️';
+                summaryTitle.textContent = 'เก่งมาก!';
+                summaryText.textContent = 'คุณมีความเข้าใจหลักการคุ้มครองแรงงานเป็นอย่างดี สามารถนำไปใช้ได้จริง';
+            } else if (percentage >= 50) {
+                summaryIcon.textContent = '📚';
+                summaryTitle.textContent = 'ดี!';
+                summaryText.textContent = 'คุณมีพื้นฐานความรู้ที่ดี ลองอ่านรายละเอียดในแต่ละกรณีอีกครั้งเพื่อเพิ่มความเข้าใจ';
+            } else {
+                summaryIcon.textContent = '💪';
+                summaryTitle.textContent = 'ลองใหม่อีกครั้ง';
+                summaryText.textContent = 'การเรียนรู้สิทธิแรงงานต้องใช้เวลา ลองเล่นอีกครั้งและอ่านคำอธิบายให้ละเอียด';
+            }
+        }
+        
+        function restartGame() {
+            document.getElementById('summaryScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+        
+        function updateOptionStyles() {
+            const options = document.querySelectorAll('.option-card');
+            options.forEach((card, index) => {
+                if (selectedOption === index) {
+                    card.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+                    card.style.background = `${config.surface_color || defaultConfig.surface_color}`;
+                    card.style.boxShadow = `0 0 0 3px ${config.primary_action_color || defaultConfig.primary_action_color}`;
+                } else {
+                    card.style.borderColor = 'transparent';
+                    card.style.background = config.surface_color || defaultConfig.surface_color;
+                    card.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+                }
+                card.style.color = config.text_color || defaultConfig.text_color;
+            });
+        }
+        
+        // ======================================================
+        // Config และ Element SDK
+        // ======================================================
+        
+        const defaultConfig = {
+            game_title: "เกมช่วยแรงงาน รู้สิทธิ รู้ระดับการกดขี่",
+            game_subtitle: "เรียนรู้สิทธิแรงงานและวิธีจัดการกับสถานการณ์การถูกกดขี่ในที่ทำงาน",
+            start_button: "เริ่มเรียนรู้สิทธิแรงงาน",
+            confirm_button: "ยืนยันคำตอบ",
+            next_button: "สถาน��ารณ์ถัดไป",
+            restart_button: "เล่นใหม่อีกครั้ง",
+            background_color: "#0f172a",
+            surface_color: "#1e293b",
+            text_color: "#f1f5f9",
+            primary_action_color: "#3b82f6",
+            secondary_action_color: "#10b981",
+            font_family: "Sarabun",
+            font_size: 16
+        };
+        
+        let config = { ...defaultConfig };
+        
+        async function onConfigChange(cfg) {
+            config = { ...defaultConfig, ...cfg };
+            
+            const fontFamily = config.font_family || defaultConfig.font_family;
+            const fontSize = config.font_size || defaultConfig.font_size;
+            const baseFontStack = "'Sarabun', sans-serif";
+            
+            document.getElementById('app').style.background = config.background_color;
+            document.body.style.fontFamily = `${fontFamily}, ${baseFontStack}`;
+            
+            // หน้าเริ่มต้น
+            document.getElementById('startScreen').style.color = config.text_color;
+            document.getElementById('gameTitle').textContent = config.game_title;
+            document.getElementById('gameTitle').style.fontSize = `${fontSize * 2.5}px`;
+            document.getElementById('gameSubtitle').textContent = config.game_subtitle;
+            document.getElementById('gameSubtitle').style.fontSize = `${fontSize * 1.125}px`;
+            
+            const instructionBox = document.getElementById('instructionBox');
+            instructionBox.style.background = config.surface_color;
+            instructionBox.style.color = config.text_color;
+            
+            const startButton = document.getElementById('startButton');
+            startButton.style.background = config.primary_action_color;
+            startButton.style.color = '#ffffff';
+            document.getElementById('startButtonText').textContent = config.start_button;
+            
+            // หน้าเล่นเกม
+            document.getElementById('gameScreen').style.color = config.text_color;
+            
+            const progressBarBg = document.getElementById('progressBarBg');
+            progressBarBg.style.background = config.surface_color;
+            
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.background = config.primary_action_color;
+            
+            const situationBox = document.getElementById('situationBox');
+            situationBox.style.background = config.surface_color;
+            situationBox.style.color = config.text_color;
+            
+            const confirmButton = document.getElementById('confirmButton');
+            confirmButton.style.background = config.primary_action_color;
+            confirmButton.style.color = '#ffffff';
+            document.getElementById('confirmButtonText').textContent = config.confirm_button;
+            
+            const nextButton = document.getElementById('nextButton');
+            nextButton.style.background = config.primary_action_color;
+            nextButton.style.color = '#ffffff';
+            document.getElementById('nextButtonText').textContent = config.next_button;
+            
+            // หน้าสรุปผล
+            document.getElementById('summaryScreen').style.color = config.text_color;
+            
+            const summaryMessage = document.getElementById('summaryMessage');
+            summaryMessage.style.background = config.surface_color;
+            
+            const restartButton = document.getElementById('restartButton');
+            restartButton.style.background = config.primary_action_color;
+            restartButton.style.color = '#ffffff';
+            document.getElementById('restartButtonText').textContent = config.restart_button;
+            
+            updateOptionStyles();
+        }
+        
+        function mapToCapabilities(cfg) {
+            return {
+                recolorables: [
+                    {
+                        get: () => cfg.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.surface_color || defaultConfig.surface_color,
+                        set: (value) => {
+                            config.surface_color = value;
+                            window.elementSdk.setConfig({ surface_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+                        set: (value) => {
+                            config.primary_action_color = value;
+                            window.elementSdk.setConfig({ primary_action_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+                        set: (value) => {
+                            config.secondary_action_color = value;
+                            window.elementSdk.setConfig({ secondary_action_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: {
+                    get: () => cfg.font_family || defaultConfig.font_family,
+                    set: (value) => {
+                        config.font_family = value;
+                        window.elementSdk.setConfig({ font_family: value });
+                    }
+                },
+                fontSizeable: {
+                    get: () => cfg.font_size || defaultConfig.font_size,
+                    set: (value) => {
+                        config.font_size = value;
+                        window.elementSdk.setConfig({ font_size: value });
+                    }
+                }
+            };
+        }
+        
+        function mapToEditPanelValues(cfg) {
+            return new Map([
+                ["game_title", cfg.game_title || defaultConfig.game_title],
+                ["game_subtitle", cfg.game_subtitle || defaultConfig.game_subtitle],
+                ["start_button", cfg.start_button || defaultConfig.start_button],
+                ["confirm_button", cfg.confirm_button || defaultConfig.confirm_button],
+                ["next_button", cfg.next_button || defaultConfig.next_button],
+                ["restart_button", cfg.restart_button || defaultConfig.restart_button]
+            ]);
+        }
+        
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        } else {
+            onConfigChange(defaultConfig);
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c57e617a25e894c',t:'MTc2OTY4MDk5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
